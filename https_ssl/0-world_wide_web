@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Displays information about subdomains using dig and awk
+
+function audit_domain() {
+    local domain=$1
+    local sub=$2
+    local res=$(dig "${sub}.${domain}" | grep -A1 'ANSWER SECTION:' | tail -n1)
+    echo "$res" | awk -v subdomain="$sub" '{print "The subdomain " subdomain " is a " $4 " record and points to " $5}'
+}
+
+DOMAIN=$1
+SUBDOMAIN=$2
+
+if [ -n "$SUBDOMAIN" ]; then
+    audit_domain "$DOMAIN" "$SUBDOMAIN"
+else
+    audit_domain "$DOMAIN" "www"
+    audit_domain "$DOMAIN" "lb-01"
+    audit_domain "$DOMAIN" "web-01"
+    audit_domain "$DOMAIN" "web-02"
+fi

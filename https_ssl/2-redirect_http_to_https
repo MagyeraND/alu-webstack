@@ -1,0 +1,28 @@
+global
+    log /dev/log local0
+    log /dev/log local1 notice
+    chroot /var/lib/haproxy
+    user haproxy
+    group haproxy
+    daemon
+
+defaults
+    log global
+    mode http
+    option httplog
+    option dontlognull
+    timeout connect 5000
+    timeout client 50000
+    timeout server 50000
+
+frontend alu_lb
+    bind *:80
+    # Redirect if not SSL
+    redirect scheme https code 301 if !{ ssl_fc }
+    bind *:443 ssl crt /etc/haproxy/certs/YOUR_DOMAIN.pem
+    default_backend web_servers
+
+backend web_servers
+    balance roundrobin
+    server web-01 <web-01_IP>:80 check
+    server web-02 <web-02_IP>:80 check
